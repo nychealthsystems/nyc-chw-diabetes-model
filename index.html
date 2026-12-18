@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scaling CHW impact</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <h1>Scaling CHW impact</h1>
+    <p class="lede">Diabetes as a test case: what community health workers helping New Yorkers get and keep Medicaid could mean for patients, the City and primary care access, neighborhood by neighborhood.</p>
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="model">Model</button>
+      <button role="tab" aria-selected="false" data-tab="about">About and methods</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="tab-model" class="tab">
+    <div class="layout">
+      <aside class="controls" aria-label="Assumptions">
+        <div class="presets">
+          <span class="presets-label">Start from</span>
+          <button data-preset="low">Cautious</button>
+          <button data-preset="mid" class="active">Middle</button>
+          <button data-preset="high">Optimistic</button>
+        </div>
+        <p class="hint">Every assumption below can be changed. Hover or tap the ⓘ for its source.</p>
+        <div id="controls"></div>
+      </aside>
+
+      <div class="results">
+        <div id="kpis" class="kpis"></div>
+
+        <div class="panel">
+          <h2>From reach to primary care</h2>
+          <p class="sub">Adults with diabetes aged 18 to 64 with a coverage gap: uninsured but eligible, or on Medicaid and at risk of losing it for paperwork reasons.</p>
+          <div id="funnel"></div>
+        </div>
+
+        <div class="panel">
+          <h2>What saturation looks like</h2>
+          <p class="sub">Citywide results as the CHW workforce grows, holding the other assumptions fixed. The dot marks the current setting.</p>
+          <div class="two">
+            <div><h3>Share of coverage gaps closed</h3><div id="sat-gap"></div></div>
+            <div><h3>City savings and City cost per year</h3><div id="sat-city"></div></div>
+          </div>
+          <p class="note" id="sat-note"></p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>By place</h2>
+            <div class="selects">
+              <label class="inline">Areas
+                <select id="geo-select">
+                  <option value="uhf34">UHF34 neighborhoods</option>
+                  <option value="cd">Community districts</option>
+                </select>
+              </label>
+              <label class="inline">Map shows
+                <select id="map-metric"></select>
+              </label>
+            </div>
+          </div>
+          <p class="sub" id="geo-sub"></p>
+          <div class="mapwrap">
+            <div id="map"></div>
+            <div id="legend"></div>
+            <div id="tooltip" class="tooltip" hidden></div>
+          </div>
+          <div class="table-head">
+            <h3 id="table-title">Neighborhood table</h3>
+            <button id="download">Download CSV for Datawrapper</button>
+          </div>
+          <div class="tablewrap"><table id="table"></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-about" class="tab" hidden>
+    <div class="about" id="about"></div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>NYC Department of Health and Mental Hygiene. A planning model, not a forecast: every number moves with the assumptions on the left. Numbers are rounded to two significant figures and percentages to the nearest whole percent.</p>
+  </div>
+</footer>
+
+<script src="data/data.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

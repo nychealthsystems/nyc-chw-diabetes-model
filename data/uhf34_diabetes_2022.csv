@@ -1,0 +1,35 @@
+uhf34_code,uhf34_name,borough,adults_with_diabetes,prevalence_pct,prevalence_flag
+101,Kingsbridge - Riverdale,Bronx,9601,11.2,interpret with caution
+102,Northeast Bronx,Bronx,25691,14.9,
+103,Fordham - Bronx Park,Bronx,20858,12.1,
+104,Pelham - Throgs Neck,Bronx,43716,18.3,
+105106107,South Bronx,Bronx,61829,15.6,
+201,Greenpoint,Brooklyn,3473,4.4,interpret with caution
+202,Downtown - Heights - Slope,Brooklyn,9996,5.7,
+203,Bedford Stuyvesant - Crown Heights,Brooklyn,39389,15.4,
+204,East New York,Brooklyn,26482,17.1,
+205,Sunset Park,Brooklyn,11343,12.5,interpret with caution
+206,Borough Park,Brooklyn,22959,9.6,
+207,East Flatbush - Flatbush,Brooklyn,42561,16.4,
+208,Canarsie - Flatlands,Brooklyn,14900,8.4,
+209,Bensonhurst - Bay Ridge,Brooklyn,15403,8.3,
+210,Coney Island - Sheepshead Bay,Brooklyn,39653,13.8,
+211,Williamsburg - Bushwick,Brooklyn,13527,9.7,
+301,Washington Heights - Inwood,Manhattan,29537,12.9,
+302,Central Harlem - Morningside Heights,Manhattan,12144,9.7,interpret with caution
+303,East Harlem,Manhattan,16223,17.3,
+304,Upper West Side,Manhattan,12715,6.0,interpret with caution
+305307,Upper East Side - Gramercy,Manhattan,13307,3.7,interpret with caution
+306308,Chelsea - Village,Manhattan,12934,6.0,
+309310,Union Square - Lower Manhattan,Manhattan,16638,7.7,interpret with caution
+401,Long Island City - Astoria,Queens,13752,9.0,interpret with caution
+402,West Queens,Queens,36034,9.9,
+403,Flushing - Clearview,Queens,26536,9.9,
+404406,Bayside - Little Neck - Fresh Meadows,Queens,15176,8.5,
+405,Ridgewood - Forest Hills,Queens,19464,8.0,interpret with caution
+407,Southwest Queens,Queens,55765,22.7,
+408,Jamaica,Queens,39134,14.8,
+409,Southeast Queens,Queens,21277,10.6,
+410,Rockaway,Queens,13748,13.3,
+501502,Northern Staten Island,Staten Island,17095,9.6,
+503504,Southern Staten Island,Staten Island,21337,8.5,

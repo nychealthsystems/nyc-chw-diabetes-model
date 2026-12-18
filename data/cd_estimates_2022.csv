@@ -1,0 +1,60 @@
+cd_code,cd_name,borough,adults_with_diabetes_est,prevalence_pct_est,prevalence_flag,adults_19_64,medicaid_only_19_64,uninsured_19_64,uninsured_pct,medicaid_pct,a1c_over9_pct_est
+101,Financial District (CD1),Manhattan,4611,7.4,interpret with caution,51007,3119,2023,4.0,6.1,8.3
+102,Greenwich Village and Soho (CD2),Manhattan,4694,6.3,,61193,3151,2187,3.6,5.1,8.8
+103,Lower East Side and Chinatown (CD3),Manhattan,9688,7.7,interpret with caution,102422,21487,5008,4.9,21.0,10.1
+104,Clinton and Chelsea (CD4),Manhattan,5518,6.0,,75512,7151,2853,3.8,9.5,12.6
+105,Midtown (CD5),Manhattan,5037,5.2,,72827,6193,2562,3.5,8.5,11.9
+106,Stuyvesant Town and Turtle Bay (CD6),Manhattan,5366,4.6,interpret with caution,79523,6319,2508,3.2,7.9,10.9
+107,Upper West Side (CD7),Manhattan,11187,6.0,interpret with caution,127326,10322,5780,4.5,8.1,10.4
+108,Upper East Side (CD8),Manhattan,7826,3.7,interpret with caution,131922,6360,4438,3.4,4.8,8.0
+109,Morningside Heights and Hamilton Heights (CD9),Manhattan,11918,10.5,interpret with caution,87531,20417,6332,7.2,23.3,15.0
+110,Central Harlem (CD10),Manhattan,8633,9.8,interpret with caution,84654,23342,6901,8.2,27.6,16.2
+111,East Harlem (CD11),Manhattan,16873,16.5,,81370,27514,7977,9.8,33.8,16.0
+112,Washington Heights and Inwood (CD12),Manhattan,22148,12.7,,127511,36589,12543,9.8,28.7,15.5
+201,Mott Haven and Melrose (CD1),Bronx,11253,15.6,,62364,28977,7059,11.3,46.5,17.9
+202,Hunts Point and Longwood (CD2),Bronx,5056,15.6,,28019,11605,2392,8.5,41.4,18.2
+203,Morrisania and Crotona (CD3),Bronx,10255,15.6,,56833,24582,5556,9.8,43.3,17.4
+204,Highbridge and Concourse (CD4),Bronx,15181,15.6,,84136,36784,7199,8.6,43.7,17.3
+205,Fordham and University Heights (CD5),Bronx,11626,15.1,,66982,28134,8242,12.3,42.0,17.2
+206,Belmont and East Tremont (CD6),Bronx,10128,14.3,,62641,26449,7652,12.2,42.2,17.3
+207,Kingsbridge Heights and Bedford (CD7),Bronx,10296,12.1,,79062,32222,10647,13.5,40.8,17.3
+208,Riverdale and Fieldston (CD8),Bronx,9918,11.3,interpret with caution,54302,12133,3903,7.2,22.3,13.6
+209,Parkchester and Soundview (CD9),Bronx,23770,18.1,,99838,37849,12565,12.6,37.9,15.7
+210,Throgs Neck and Co-op City (CD10),Bronx,15768,17.4,,64669,13813,4431,6.9,21.4,15.5
+211,Morris Park and Bronxdale (CD11),Bronx,17246,16.2,,78118,26830,6750,8.6,34.3,15.7
+212,Williamsbridge and Baychester (CD12),Bronx,21199,13.9,,103855,32155,10201,9.8,31.0,15.5
+301,Greenpoint and Williamsburg (CD1),Brooklyn,6881,6.0,interpret with caution,141399,33188,10859,7.7,23.5,14.8
+302,Fort Greene and Brooklyn Heights (CD2),Brooklyn,7215,7.2,,101123,13350,4297,4.2,13.2,14.7
+303,Bedford Stuyvesant (CD3),Brooklyn,14536,12.1,,119080,29063,10517,8.8,24.4,16.5
+304,Bushwick (CD4),Brooklyn,7974,10.9,,74009,19302,8865,12.0,26.1,16.5
+305,East New York and Starrett City (CD5),Brooklyn,24552,16.6,,113878,37102,8329,7.3,32.6,17.0
+306,Park Slope and Carroll Gardens (CD6),Brooklyn,3922,5.8,,70378,7447,3291,4.7,10.6,13.4
+307,Sunset Park (CD7),Brooklyn,10230,10.2,interpret with caution,82022,22814,9661,11.8,27.8,12.8
+308,Crown Heights and Prospect Heights (CD8),Brooklyn,11562,15.2,,69877,13529,4725,6.8,19.4,16.9
+309,South Crown Heights and Lefferts Gardens (CD9),Brooklyn,14164,16.2,,63655,15183,4711,7.4,23.9,17.1
+310,Bay Ridge and Dyker Heights (CD10),Brooklyn,11312,9.2,,83698,24313,7358,8.8,29.0,11.3
+311,Bensonhurst (CD11),Brooklyn,12910,9.5,,87599,31970,9446,10.8,36.5,11.2
+312,Borough Park (CD12),Brooklyn,13445,9.8,,102413,43288,9759,9.5,42.3,12.3
+313,Coney Island (CD13),Brooklyn,13260,12.6,,57721,20878,5143,8.9,36.2,10.7
+314,Flatbush and Midwood (CD14),Brooklyn,17440,13.7,,89835,25062,7118,7.9,27.9,15.8
+315,Sheepshead Bay (CD15),Brooklyn,24060,13.8,,93965,31367,7987,8.5,33.4,10.7
+316,Brownsville (CD16),Brooklyn,11047,15.3,,66036,24679,6305,9.5,37.4,16.9
+317,East Flatbush (CD17),Brooklyn,18897,15.8,,85959,24049,7545,8.8,28.0,17.0
+318,Flatlands and Canarsie (CD18),Brooklyn,16279,9.3,,105690,23887,7650,7.2,22.6,15.1
+401,Long Island City and Astoria (CD1),Queens,12310,9.1,interpret with caution,132544,25433,12438,9.4,19.2,13.7
+402,Woodside and Sunnyside (CD2),Queens,10299,9.5,,96198,22615,8516,8.9,23.5,13.8
+403,Jackson Heights (CD3),Queens,11694,9.9,,91803,26951,17413,19.0,29.4,13.8
+404,Elmhurst and Corona (CD4),Queens,11908,9.9,,93524,29906,24081,25.7,32.0,13.8
+405,Ridgewood and Maspeth (CD5),Queens,12880,8.4,interpret with caution,105745,19596,14201,13.4,18.5,11.2
+406,Rego Park and Forest Hills (CD6),Queens,9022,8.0,interpret with caution,75033,10368,4744,6.3,13.8,10.7
+407,Flushing and Whitestone (CD7),Queens,27033,9.8,,159786,45028,20728,13.0,28.2,8.8
+408,Hillcrest and Fresh Meadows (CD8),Queens,16462,11.8,,94955,27885,8553,9.0,29.4,12.9
+409,Kew Gardens and Woodhaven (CD9),Queens,29474,22.7,,91528,22641,10403,11.4,24.7,14.5
+410,South Ozone Park and Howard Beach (CD10),Queens,26523,22.5,,82915,18838,9809,11.8,22.7,14.5
+411,Bayside and Little Neck (CD11),Queens,10133,8.8,,68518,13671,4982,7.3,20.0,8.2
+412,Jamaica and Hollis (CD12),Queens,28102,14.6,,139775,39502,13843,9.9,28.3,15.2
+413,Queens Village (CD13),Queens,21299,10.9,,120546,24560,9202,7.6,20.4,13.9
+414,Rockaway and Broad Channel (CD14),Queens,13748,13.3,,70059,20586,6225,8.9,29.4,16.1
+501,St. George and Stapleton (CD1),Staten Island,12661,9.5,,91287,21012,7240,7.9,23.0,12.8
+502,South Beach and Willowbrook (CD2),Staten Island,13314,8.9,,103090,20164,6352,6.2,19.6,9.8
+503,Tottenville and Great Kills (CD3),Staten Island,12457,8.5,,101560,12363,4215,4.1,12.2,8.6

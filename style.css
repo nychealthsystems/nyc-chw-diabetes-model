@@ -49,6 +49,16 @@ details.group > summary { cursor: pointer; font-weight: 600; font-size: 14px; pa
 .src { font-size: 11px; color: var(--ink-3); margin-top: 2px; display: none; }
 .ctl.show-src .src { display: block; }
 
+.flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; gap: 8px; margin-bottom: 16px; }
+.flow-step { background: var(--panel); border-radius: 10px; padding: 12px 14px; border-top: 4px solid var(--accent); }
+.flow-step:nth-child(3) { border-top-color: var(--accent-2); }
+.flow-step:nth-child(5) { border-top-color: var(--good); }
+.flow-step .f-label { font-size: 13px; font-weight: 600; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.flow-step .f-value { font-size: 30px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.flow-step .f-unit { font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.flow-step ul { margin: 0; padding-left: 16px; font-size: 12px; color: var(--ink-3); }
+.flow-arrow { align-self: center; font-size: 26px; color: var(--ink-3); }
+@media (max-width: 700px) { .flow { grid-template-columns: 1fr; } .flow-arrow { transform: rotate(90deg); justify-self: center; line-height: 1; } }
 .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
 .kpi { background: var(--panel); border-radius: 8px; padding: 10px 12px; }
 .kpi .k-label { font-size: 12px; color: var(--ink-2); }

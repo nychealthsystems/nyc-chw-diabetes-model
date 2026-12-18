@@ -99,23 +99,29 @@
     });
   });
 
-  // ---------- KPIs ----------
+  // ---------- summary flow: investment -> impact -> savings ----------
   function renderKpis(t) {
-    var cityNet = t.cityNet;
-    var items = [
-      ['Adults with diabetes with a coverage gap', M.fmtNum(t.gap), 'Ages 18 to 64, citywide'],
-      ['Enrolled or kept on Medicaid because of CHWs', M.fmtNum(t.additional), 'Per year; ' + M.fmtPct(t.gapClosedShare) + ' of the gap'],
-      ['Added coverage-years', M.fmtNum(t.coverageYears), 'Per year of CHW work'],
-      ['Gained a usual place of care', M.fmtNum(t.usualPlace), M.fmtNum(t.visits) + ' added office visits'],
-      ['Patient out-of-pocket savings', M.fmtMoney(t.patient), 'Per year'],
-      ['City uncompensated care avoided', M.fmtMoney(t.cityUncomp - t.cityMedicaid), 'Per year, net of any City Medicaid share'],
-      ['City cost after federal match', M.fmtMoney(t.netCityCost), 'Gross ' + M.fmtMoney(t.grossCost) + ' for coverage time'],
-      ['City savings per $1 the City spends', t.cityReturn === null ? '\u2013' : '$' + M.fmtRatio(t.cityReturn), cityNet >= 0 ? 'City comes out ahead by ' + M.fmtMoney(cityNet) : 'City spends ' + M.fmtMoney(-cityNet) + ' more than it saves', t.cityReturn === null ? '' : (t.cityReturn >= 1 ? 'good' : 'bad')],
-      ['New Medicaid dollars to NYC providers', M.fmtMoney(t.medicaidDollars), M.fmtMoney(t.federalDollars) + ' of it federal']
+    var back = t.cityBackPerDollar;
+    var steps = [
+      ['CHW investment', M.fmtMoney(t.grossCost), 'a year for coverage work', [
+        M.fmtNum(p.chws) + ' CHWs',
+        M.fmtMoney(t.federalMatch) + ' back from the federal match'
+      ]],
+      ['Public health impact', M.fmtNum(t.additional), 'enrolled or kept on Medicaid', [
+        M.fmtNum(t.usualPlace) + ' gain a usual place of care',
+        M.fmtNum(t.visits) + ' more office visits'
+      ]],
+      ['Savings', M.fmtMoney(t.cityBenefit + t.patient), 'a year to the City, H+H and patients', [
+        M.fmtMoney(t.cityBenefit) + ' less uncompensated care',
+        back === null ? '' : '$' + M.fmtRatio(back) + ' back to the City and H+H per $1'
+      ]]
     ];
     var host = document.getElementById('kpis');
-    host.innerHTML = items.map(function (k) {
-      return '<div class="kpi ' + (k[3] || '') + '"><div class="k-label">' + esc(k[0]) + '</div><div class="k-value">' + esc(k[1]) + '</div><div class="k-sub">' + esc(k[2]) + '</div></div>';
+    host.innerHTML = steps.map(function (st, i) {
+      return (i ? '<div class="flow-arrow" aria-hidden="true">\u2192</div>' : '') +
+        '<div class="flow-step"><div class="f-label">' + esc(st[0]) + '</div><div class="f-value">' + esc(st[1]) +
+        '</div><div class="f-unit">' + esc(st[2]) + '</div><ul>' +
+        st[3].filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
     }).join('');
   }
 

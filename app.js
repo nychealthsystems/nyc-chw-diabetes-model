@@ -155,25 +155,32 @@
   function lineChart(hostId, pts, series, opts) {
     var host = document.getElementById(hostId);
     host.innerHTML = '';
-    var W = host.clientWidth || 380, H = 210, m = { l: 52, r: 10, t: 10, b: 32 };
-    var s = svg('svg', { width: W, height: H, role: 'img', 'aria-label': opts.label }, host);
+    var W = Math.max(280, host.clientWidth || 380), H = 220, m = { l: 56, r: 14, t: opts.legend ? 28 : 12, b: 34 };
+    var s = svg('svg', { width: '100%', height: H, viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'xMinYMin meet', role: 'img', 'aria-label': opts.label }, host);
     var xmax = pts[pts.length - 1].chws;
     var ys = []; series.forEach(function (se) { pts.forEach(function (pt) { ys.push(se.get(pt)); }); });
     var ymin = Math.min(0, Math.min.apply(null, ys)), ymax = Math.max.apply(null, ys);
     if (opts.ymax !== undefined) ymax = Math.max(ymax, opts.ymax);
-    if (ymax === ymin) ymax = ymin + 1;
+    if (!(ymax > ymin)) ymax = ymin + 1;
+    // Round axis ticks: 1, 2, 2.5 or 5 times a power of ten.
+    function niceStep(range, n) {
+      var raw = range / n, pow = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / pow;
+      return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * pow;
+    }
+    var ystep = niceStep(ymax - ymin, 4);
+    ymax = Math.ceil(ymax / ystep - 1e-9) * ystep;
+    ymin = Math.floor(ymin / ystep + 1e-9) * ystep;
+    var xstep = niceStep(xmax, 4);
     function X(v) { return m.l + (W - m.l - m.r) * v / xmax; }
     function Y(v) { return H - m.b - (H - m.t - m.b) * (v - ymin) / (ymax - ymin); }
-    for (var k = 0; k <= 4; k++) {
-      var yv = ymin + (ymax - ymin) * k / 4;
+    for (var yv = ymin; yv <= ymax + ystep * 1e-6; yv += ystep) {
       svg('line', { x1: m.l, x2: W - m.r, y1: Y(yv), y2: Y(yv), stroke: 'var(--line)' }, s);
-      svg('text', { x: m.l - 6, y: Y(yv) + 4, 'text-anchor': 'end', text: opts.fmt(yv) }, s);
+      svg('text', { x: m.l - 6, y: Y(yv) + 4, 'text-anchor': 'end', class: 'axis', text: opts.fmt(yv, ystep) }, s);
     }
-    for (var j = 0; j <= 4; j++) {
-      var xv = xmax * j / 4;
-      svg('text', { x: X(xv), y: H - m.b + 14, 'text-anchor': 'middle', text: Math.round(xv).toLocaleString('en-US') }, s);
+    for (var xv = 0; xv <= xmax + 1e-6; xv += xstep) {
+      svg('text', { x: X(xv), y: H - m.b + 14, 'text-anchor': xv === 0 ? 'start' : (xv + xstep > xmax + 1e-6 ? 'end' : 'middle'), class: 'axis', text: Math.round(xv).toLocaleString('en-US') }, s);
     }
-    svg('text', { x: (m.l + W - m.r) / 2, y: H - 4, 'text-anchor': 'middle', text: 'CHWs doing coverage work' }, s);
+    svg('text', { x: (m.l + W - m.r) / 2, y: H - 4, 'text-anchor': 'middle', class: 'axis', text: 'CHWs (all roles)' }, s);
     series.forEach(function (se) {
       var d = pts.map(function (pt, i) { return (i ? 'L' : 'M') + X(pt.chws).toFixed(1) + ',' + Y(se.get(pt)).toFixed(1); }).join('');
       svg('path', { d: d, fill: 'none', stroke: se.color, 'stroke-width': 2 }, s);
@@ -185,30 +192,16 @@
       }
     });
     if (opts.legend) {
-      var lx = m.l + 6;
+      var lx = m.l;
       series.forEach(function (se) {
-        svg('rect', { x: lx, y: m.t + 2, width: 10, height: 3, fill: se.color }, s);
-        var tx = svg('text', { x: lx + 14, y: m.t + 7, text: se.name }, s);
+        svg('rect', { x: lx, y: 8, width: 12, height: 3, fill: se.color }, s);
+        svg('text', { x: lx + 16, y: 13, class: 'axis', text: se.name }, s);
         lx += 14 + se.name.length * 6 + 12;
       });
     }
   }
 
   function renderSaturation() {
-    var xmax = Math.max(2500, Math.ceil(p.chws * 2 / 500) * 500);
-    xmax = Math.min(xmax, 10000);
-    var step = xmax / 50;
-    var pts = M.curve(N, p, xmax, step);
-    lineChart('sat-gap', pts, [{
-      name: 'Gap closed', color: 'var(--accent)',
-      get: function (pt) { return pt.gapClosedShare; },
-      getTotal: function (t) { return t.gapClosedShare; }
-    }], { label: 'Share of coverage gaps closed by workforce size', fmt: function (v) { return Math.round(v * 100) + '%'; }, current: p.chws });
-    lineChart('sat-city', pts, [
-      { name: 'City savings', color: 'var(--good)', get: function (pt) { return pt.cityBenefit; }, getTotal: function (t) { return t.cityUncomp - t.cityMedicaid; } },
-      { name: 'City cost', color: 'var(--accent-2)', get: function (pt) { return pt.netCityCost; }, getTotal: function (t) { return t.netCityCost; } }
-    ], { label: 'City savings and City cost by workforce size', fmt: M.fmtMoney, current: p.chws, legend: true });
-
     // Where adding CHWs stops paying off: marginal gain per 100 CHWs falls below 10% of the first 100's.
     var first = M.run(N, Object.assign({}, p, { chws: 100 })).total.coverageYears;
     var sat = null;
@@ -217,15 +210,30 @@
       var b = M.run(N, Object.assign({}, p, { chws: c + 100 })).total.coverageYears;
       if (first > 0 && (b - a) < 0.1 * first) { sat = c; break; }
     }
+    // Show far enough to see the curve flatten, and the current setting.
+    var xmax = Math.max(2000, p.chws * 1.5, sat ? sat * 1.5 : 10000);
+    xmax = Math.min(10000, Math.ceil(xmax / 1000) * 1000);
+    var step = xmax / 80;
+    var pts = M.curve(N, p, xmax, step);
+    lineChart('sat-gap', pts, [{
+      name: 'Gap closed', color: 'var(--accent)',
+      get: function (pt) { return pt.gapClosedShare; },
+      getTotal: function (t) { return t.gapClosedShare; }
+    }], { label: 'Share of coverage gaps closed by workforce size', fmt: function (v, st) { return (st < 0.01 ? (Math.round(v * 1000) / 10) : Math.round(v * 100)) + '%'; }, current: p.chws });
+    lineChart('sat-city', pts, [
+      { name: 'City savings', color: 'var(--good)', get: function (pt) { return pt.cityBenefit; }, getTotal: function (t) { return t.cityUncomp - t.cityMedicaid; } },
+      { name: 'City cost', color: 'var(--accent-2)', get: function (pt) { return pt.netCityCost; }, getTotal: function (t) { return t.netCityCost; } }
+    ], { label: 'City savings and City cost by workforce size', fmt: M.fmtMoney, current: p.chws, legend: true });
+
     var maxShare = p.engagement * p.completion * p.additional;
     var note = 'With these assumptions, at most ' + Math.round(maxShare * 100) + '% of coverage gaps can close, because engagement, enrollment and the CHW\u2019s added effect each stop short of 100%. ';
-    note += sat ? 'Past about ' + M.fmtNum(sat) + ' CHWs on this work, each added 100 CHWs gains less than a tenth of what the first 100 did.' : 'The workforce does not reach saturation within 10,000 CHWs.';
+    note += sat ? 'Past about ' + M.fmtNum(sat) + ' CHWs, each added 100 CHWs gains less than a tenth of what the first 100 did.' : 'The workforce does not reach saturation within 10,000 CHWs.';
     var be = null;
     for (var c2 = 25; c2 <= 10000; c2 += 25) {
       var tt = M.run(N, Object.assign({}, p, { chws: c2 })).total;
       if (tt.cityNet < 0) { be = c2; break; }
     }
-    if (be === 25) note += ' The City does not save as much as it spends at any size.';
+    if (be !== null && be <= 100) note += ' The City spends more than it saves at every size shown, and the gap widens as the workforce grows.';
     else if (be) note += ' The City saves more than it spends only up to about ' + M.fmtNum(be - 25) + ' CHWs; past that, its cost grows faster than its savings.';
     else note += ' The City saves more than it spends at every size shown.';
     document.getElementById('sat-note').textContent = note;

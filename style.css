@@ -81,6 +81,7 @@ details.group > summary { cursor: pointer; font-weight: 600; font-size: 14px; pa
 svg text { font-size: 11px; fill: var(--ink-3); }
 svg .axis line, svg .axis path { stroke: var(--line); }
 svg .bar-label { fill: var(--ink); font-size: 12px; }
+svg .axis { fill: var(--ink-3); font-size: 11px; }
 svg .bar-sub { fill: var(--ink-2); font-size: 12px; font-style: italic; }
 svg .bar-value { fill: var(--ink); font-size: 12px; font-weight: 600; }
 

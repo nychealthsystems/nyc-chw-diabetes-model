@@ -46,7 +46,7 @@
       source: 'Assumption. ASPE (2021) describes most churn as administrative rather than a change in eligibility.' },
     { key: 'shock', group: 'Who needs coverage help', label: 'Added coverage gaps from federal policy changes', unit: '%',
       min: 0, max: 0.5, step: 0.05, low: 0, mid: 0, high: 0,
-      source: 'Scenario. Raises the uninsured and coverage-loss pools. Nadhamuni et al. (2026 preprint) model 4\u201310% lower primary care access among NYC immigrants from the 2026 public charge rule.' },
+      source: 'Scenario. Raises the uninsured and coverage-loss pools. Nadhamuni et al. (2026 preprint) model the 2026 public charge rule with 10% of legal noncitizens and 25% of undocumented immigrants leaving or avoiding public coverage in their conservative scenario (30% and 42% in the aggressive one), lowering primary care access among NYC immigrants by 4 to 10%.' },
 
     // Process: reach to enrollment
     { key: 'contactsPerFte', group: 'Reach to enrollment', label: 'Adults with diabetes contacted per full-time coverage CHW per year', unit: 'count',
@@ -70,8 +70,8 @@
 
     // Primary care access
     { key: 'usualPlace', group: 'Primary care access', label: 'Gain in having a usual place of care, per coverage-year', unit: '%',
-      min: 0, max: 0.5, step: 0.01, low: 0.15, mid: 0.24, high: 0.32,
-      source: 'Oregon Health Insurance Experiment: +23.75 points (95% CI 15.44 to 32.06). Baicker et al., NEJM 2013.' },
+      min: 0, max: 0.5, step: 0.01, low: 0.13, mid: 0.24, high: 0.32,
+      source: 'Cautious: ActionHealth NYC randomized trial among uninsured immigrant New Yorkers, +13.2 points in having a regular primary care provider (45% to 59%; Gruber et al. 2023), the primary care source used by Nadhamuni et al. (2026 preprint). Middle and optimistic: Oregon Health Insurance Experiment, +23.75 points (95% CI 15.44 to 32.06; Baicker et al., NEJM 2013).' },
     { key: 'visits', group: 'Primary care access', label: 'Added office visits per coverage-year', unit: 'count',
       min: 0, max: 6, step: 0.1, low: 0.9, mid: 2.7, high: 4.5,
       source: 'Oregon Health Insurance Experiment: +2.70 visits (95% CI 0.91 to 4.49). Baicker et al., NEJM 2013.' },
@@ -101,6 +101,25 @@
     { key: 'cityMedicaidShare', group: 'What coverage is worth', label: 'City share of new Medicaid spending', unit: '%',
       min: 0, max: 0.2, step: 0.01, low: 0, mid: 0, high: 0,
       source: 'New York caps the local share of Medicaid, so the City\u2019s added cost for new enrollees is close to zero.' },
+    { key: 'hhMedicaidShare', group: 'What coverage is worth', label: 'Share of newly covered patients\u2019 Medicaid care delivered at H+H', unit: '%',
+      min: 0.05, max: 0.8, step: 0.05, low: 0.25, mid: 0.35, high: 0.45,
+      source: 'Assumption. Many people who get care at H+H while uninsured keep going there once covered, often through MetroPlusHealth.' },
+
+    // Complications prevented
+    { key: 'compAdmits', group: 'Complications prevented', label: 'Avoidable hospital stays prevented per coverage-year', unit: 'rate',
+      min: 0, max: 0.1, step: 0.005, low: 0.005, mid: 0.02, high: 0.04,
+      source: 'Assumption. MACPAC (2022): after a Medicaid coverage gap, admissions for short-term diabetes complications rise 130% (gaps under 30 days) to 377% (6 to 12 months), and heart failure admissions 106% to 892%. Oregon found no clear drop in hospital use within two years, so the cautious value is near zero.' },
+    { key: 'compCost', group: 'Complications prevented', label: 'Cost of an avoidable hospital stay', unit: '$',
+      min: 5000, max: 50000, step: 1000, low: 25000, mid: 25000, high: 25000,
+      source: 'NYS SPARCS 2024 inpatient discharges: a cardiometabolic stay for a self-pay adult in NYC cost about $25,000 (imputed cost).' },
+    { key: 'edSave', group: 'Complications prevented', label: 'Emergency department savings per coverage-year', unit: '$',
+      min: 0, max: 600, step: 10, low: 0, mid: 170, high: 400,
+      source: 'ActionHealth NYC trial: help getting primary care cut emergency visits 21% and saved about $195 per person over 14 months, $477 for high-risk patients (Gruber et al. 2023). Oregon found coverage raised emergency visits (Taubman et al., Science 2014), so the cautious value is zero.' },
+
+    // Benchmark
+    { key: 'benchmarkRoi', group: 'Whitepaper benchmark', label: 'Return per $1 of CHW cost in the 10,000 CHWs whitepaper', unit: 'x',
+      min: 1, max: 9, step: 0.01, low: 2.47, mid: 2.47, high: 2.47,
+      source: 'DOHMH, Community health workers at scale in NYC (2025), citing IMPaCT: $2.47 back to Medicaid for every $1 (Kangovi et al., Health Affairs 2020). The whitepaper uses $2 to $9 for intensive CHW work and $1 to $1.50 for broader work. Shown for comparison only; it is not used in the model.' },
 
     // Allocation
     { key: 'allocation', group: 'Where CHWs work', label: 'How CHWs are spread across areas', unit: 'choice',
@@ -149,8 +168,13 @@
     var perCovYearCity = p.hhCost * p.diabetesMult * p.hhUse * p.cityShare;
     var tot = {
       chws: p.chws, adults: 0, gap: 0, reached: 0, engaged: 0, enrolled: 0, additional: 0, coverageYears: 0,
-      usualPlace: 0, visits: 0, patient: 0, cityUncomp: 0, cityMedicaid: 0, medicaidDollars: 0, federalDollars: 0
+      usualPlace: 0, visits: 0, patient: 0, cityUncomp: 0, cityMedicaid: 0, medicaidDollars: 0, federalDollars: 0,
+      hhMedicaid: 0, compTotal: 0, compCity: 0
     };
+    // Complication costs that coverage and primary care prevent, per coverage-year. Without the CHW the person
+    // would have been uninsured, so these costs sit inside the uncompensated care avoided; the City's part is
+    // shown as a slice of it, never added on top.
+    var compPerCy = p.compAdmits * p.compCost + p.edSave;
 
     rows.forEach(function (r, i) {
       var chws = p.chws * w[i] / wsum;
@@ -170,6 +194,9 @@
         patient: cy * p.oop, cityUncomp: cy * perCovYearCity,
         cityMedicaid: cy * p.medicaidSpend * p.cityMedicaidShare,
         medicaidDollars: cy * p.medicaidSpend, federalDollars: cy * p.medicaidSpend * p.federalShare,
+        hhMedicaid: cy * p.medicaidSpend * p.hhMedicaidShare,
+        compTotal: cy * compPerCy,
+        compCity: Math.min(cy * compPerCy * p.hhUse * p.cityShare, cy * perCovYearCity),
         gapClosedShare: r.pool.gap > 0 ? additional / r.pool.gap : 0
       };
       tot.adults += r.pool.adults; tot.gap += r.pool.gap; tot.reached += reached; tot.engaged += engaged;
@@ -177,6 +204,7 @@
       tot.usualPlace += r.out.usualPlace; tot.visits += r.out.visits; tot.patient += r.out.patient;
       tot.cityUncomp += r.out.cityUncomp; tot.cityMedicaid += r.out.cityMedicaid;
       tot.medicaidDollars += r.out.medicaidDollars; tot.federalDollars += r.out.federalDollars;
+      tot.hhMedicaid += r.out.hhMedicaid; tot.compTotal += r.out.compTotal; tot.compCity += r.out.compCity;
     });
 
     var gross = p.chws * p.costPerChw * p.coverageTime;
@@ -192,6 +220,10 @@
     tot.costPerCoverageYear = tot.coverageYears > 0 ? netCity / tot.coverageYears : null;
     tot.gapClosedShare = tot.gap > 0 ? tot.additional / tot.gap : 0;
     tot.perCovYearCity = perCovYearCity;
+    tot.cityBenefit = cityBenefit;
+    // Dollars back to the City and H+H per $1 of CHW cost: federal match plus uncompensated care avoided.
+    tot.cityBackPerDollar = gross > 0 ? (match + cityBenefit) / gross : null;
+    tot.benchmarkReturn = gross * p.benchmarkRoi;
     return { rows: rows, total: tot };
   }
 

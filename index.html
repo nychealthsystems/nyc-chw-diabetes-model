@@ -24,8 +24,8 @@
       <aside class="controls" aria-label="Assumptions">
         <div class="presets">
           <span class="presets-label">Start from</span>
-          <button data-preset="low">Cautious</button>
-          <button data-preset="mid" class="active">Middle</button>
+          <button data-preset="low" class="active">Cautious</button>
+          <button data-preset="mid">Middle</button>
           <button data-preset="high">Optimistic</button>
         </div>
         <p class="hint">Every assumption below can be changed. Hover or tap the ⓘ for its source.</p>
@@ -49,6 +49,13 @@
             <div><h3>City savings and City cost per year</h3><div id="sat-city"></div></div>
           </div>
           <p class="note" id="sat-note"></p>
+        </div>
+
+        <div class="panel">
+          <h2>City and H+H dollars per year</h2>
+          <p class="sub">At the current workforce and assumptions. Hover a bar for what it counts.</p>
+          <div id="dollars"></div>
+          <p class="note" id="dollars-note"></p>
         </div>
 
         <div class="panel">

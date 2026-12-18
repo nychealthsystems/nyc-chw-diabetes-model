@@ -4,7 +4,7 @@
   var DATA = window.SCALING_DATA;
   var GEO = 'uhf34';
   var N = DATA.geographies[GEO].rows;
-  var p = M.defaults('mid');
+  var p = M.defaults('low');
   var state = { mapMetric: 'gapPer1000', sortKey: 'gap', sortDir: -1, last: null };
   var SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -19,6 +19,7 @@
   function svg(tag, attrs, parent) {
     var e = document.createElementNS(SVGNS, tag);
     if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (attrs[k] === null || attrs[k] === undefined) return;
       if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]);
     });
     if (parent) parent.appendChild(e);
@@ -30,6 +31,7 @@
     if (d.unit === '$') return M.fmtMoney(v);
     if (d.unit === '%') return Math.round(v * 100) + '%';
     if (d.unit === 'x') return (Math.round(v * 100) / 100) + '\u00d7';
+    if (d.unit === 'rate') return String(Math.round(v * 1000) / 1000);
     if (d.unit === 'years') return (Math.round(v * 100) / 100) + ' yr';
     if (d.unit === 'toggle') return v ? 'Yes' : 'No';
     if (d.key === 'chws') return Math.round(v).toLocaleString('en-US');
@@ -223,6 +225,40 @@
     document.getElementById('sat-note').textContent = note;
   }
 
+  // ---------- City and H+H dollars ----------
+  function renderDollars(t) {
+    var host = document.getElementById('dollars');
+    host.innerHTML = '';
+    var rows = [
+      ['City cost of CHW coverage work', t.grossCost, 'var(--accent-2)', 'Before the federal match'],
+      ['Federal match revenue', t.federalMatch, 'var(--good)', 'Medicaid administrative match on coverage time'],
+      ['Medicaid payments to H+H', t.hhMedicaid, 'var(--accent)', 'For newly covered patients\u2019 care at H+H; most of it pays for care H+H gave free before'],
+      ['City and H+H uncompensated care avoided', t.cityBenefit, 'var(--good)', 'Care no longer given free, City share'],
+      ['of which complications prevented', t.compCity, 'var(--good)', 'Avoidable hospital stays and emergency visits that no longer happen'],
+      ['Whitepaper benchmark at $' + M.fmtRatio(p.benchmarkRoi) + ' per $1', t.benchmarkReturn, 'var(--ink-3)', 'What the same CHW spending would return at the 10,000 CHWs whitepaper\u2019s rate']
+    ];
+    var W = host.clientWidth || 700, labW = Math.min(300, W * 0.42), rowH = 30, H = rows.length * rowH + 8;
+    var s = svg('svg', { width: W, height: H, role: 'img', 'aria-label': 'City and H+H dollars per year at the current workforce' }, host);
+    var max = Math.max.apply(null, rows.map(function (r) { return r[1]; })) || 1;
+    var barW = W - labW - 70;
+    rows.forEach(function (r, i) {
+      var y = i * rowH + 4, w = Math.max(1, barW * r[1] / max), sub = r[0].indexOf('of which') >= 0;
+      var g = svg('g', {}, s);
+      svg('title', { text: r[3] }, g);
+      svg('text', { x: sub ? 14 : 0, y: y + 17, class: sub ? 'bar-sub' : 'bar-label', text: r[0] }, g);
+      svg('rect', { x: labW, y: y + 5, width: w, height: 18, rx: 3, fill: r[2], opacity: sub ? 0.55 : 1,
+        'stroke-dasharray': i === rows.length - 1 ? '4 3' : null, stroke: i === rows.length - 1 ? 'var(--ink-2)' : 'none',
+        'fill-opacity': i === rows.length - 1 ? 0.25 : 1 }, g);
+      svg('text', { x: labW + w + 6, y: y + 18, class: 'bar-value', text: M.fmtMoney(r[1]) }, g);
+    });
+    var back = t.cityBackPerDollar;
+    var note = 'Each $1 of CHW cost brings back ' + (back === null ? '\u2013' : '$' + M.fmtRatio(back)) +
+      ' to the City and H+H (federal match plus uncompensated care avoided), against $' + M.fmtRatio(p.benchmarkRoi) +
+      ' in the whitepaper. Medicaid payments to H+H are revenue, and most of them pay for care H+H gave free before, so they are not added on top. ' +
+      'The whitepaper\u2019s figure counts Medicaid savings from intensive CHW support for people already covered; this model counts only what Medicaid enrollment brings.';
+    document.getElementById('dollars-note').textContent = note;
+  }
+
   // ---------- map ----------
   var METRICS = {
     gapPer1000: { label: 'Coverage gaps per 1,000 adults with diabetes (18\u201364)', get: function (r) { return r.pool.adults ? 1000 * r.pool.gap / r.pool.adults : 0; }, fmt: M.fmtNum },
@@ -353,14 +389,14 @@
     var res = state.last;
     var head = [(GEO === 'cd' ? 'cd_code' : 'uhf34_code'), (GEO === 'cd' ? 'community_district' : 'neighborhood'), 'borough', 'adults_with_diabetes', 'diabetes_prevalence_pct', 'uninsured_19_64_pct', 'medicaid_only_19_64_pct',
       'adults_with_diabetes_18_64', 'coverage_gap', 'chws', 'reached', 'engaged', 'enrolled_or_renewed', 'enrolled_because_of_chw', 'gap_closed_pct',
-      'coverage_years', 'gained_usual_place_of_care', 'added_office_visits', 'patient_oop_savings', 'city_uncompensated_care_avoided', 'new_medicaid_dollars', 'federal_medicaid_dollars'];
+      'coverage_years', 'gained_usual_place_of_care', 'added_office_visits', 'patient_oop_savings', 'city_uncompensated_care_avoided', 'city_complication_costs_avoided', 'new_medicaid_dollars', 'federal_medicaid_dollars', 'medicaid_payments_to_hh'];
     var lines = [head.join(',')];
     function r0(x) { return Math.round(x); }
     res.rows.forEach(function (r) {
       lines.push([r.n.code, '"' + r.n.name + '"', r.n.borough, r.n.diabetes, r.n.prevalence, r.n.uninsuredPct, r.n.medicaidPct,
         r0(r.pool.adults), r0(r.pool.gap), Math.round(r.out.chws * 10) / 10, r0(r.out.reached), r0(r.out.engaged), r0(r.out.enrolled), r0(r.out.additional),
         Math.round(r.out.gapClosedShare * 100), r0(r.out.coverageYears), r0(r.out.usualPlace), r0(r.out.visits), r0(r.out.patient),
-        r0(r.out.cityUncomp - r.out.cityMedicaid), r0(r.out.medicaidDollars), r0(r.out.federalDollars)].join(','));
+        r0(r.out.cityUncomp - r.out.cityMedicaid), r0(r.out.compCity), r0(r.out.medicaidDollars), r0(r.out.federalDollars), r0(r.out.hhMedicaid)].join(','));
     });
     lines.push('');
     lines.push('# Assumptions used');
@@ -398,11 +434,15 @@
       '<li><b>Primary care access:</b> people gaining a usual place of care, and added office visits.</li>' +
       '<li><b>Patients:</b> lower out-of-pocket costs.</li>' +
       '<li><b>The City:</b> less uncompensated care at NYC Health + Hospitals and City-funded sites, minus any City share of new Medicaid spending.</li>' +
+      '<li><b>Complications prevented:</b> avoidable hospital stays and emergency visits that coverage and primary care prevent. Without the CHW the person would have stayed uninsured, so these costs are part of the uncompensated care avoided; the City and H+H share is shown as a slice of it, not added on top. Once someone is covered, the rest of the saving goes to Medicaid.</li>' +
+      '<li><b>Medicaid payments to H+H:</b> the share of new Medicaid spending paid to H+H for newly covered patients\u2019 care. This is revenue, and most of it pays for care H+H was giving free, so it is shown beside the savings, not added to them.</li>' +
       '<li><b>New Medicaid dollars:</b> Medicaid spending on newly covered people that flows to NYC providers, and the federal part of it. This overlaps with the City savings, since some of that spending replaces care H+H was giving free, so the two should not be added.</li></ul>';
-    html += '<p>Not counted: other things CHWs do, such as resolving medical bills, care coordination, help with food or housing, or fewer hospital stays from closer diabetes management. Those can be large, but they do not come from enrollment and would need their own evidence. Health outcomes such as A1C or deaths are also not counted. The Oregon experiment found coverage raised diabetes diagnosis and medication use but did not detect a change in A1C within two years.</p>';
+    html += '<p>Not counted: other things CHWs do, such as resolving medical bills, care coordination, help with food or housing, or fewer hospital stays from closer diabetes management beyond what coverage brings. Those can be large, but they do not come from enrollment and would need their own evidence. Health outcomes such as A1C or deaths are also not counted. The Oregon experiment found coverage raised diabetes diagnosis and medication use but did not detect a change in A1C within two years.</p>';
 
     html += '<h3>Costs</h3>';
     html += '<p>The City\u2019s cost is the number of CHWs times their fully loaded cost times the share of their time spent on coverage work. When the match is on, half of that is claimed back as federal Medicaid administrative funding. City savings per dollar compares City uncompensated care avoided with the City\u2019s cost after the match.</p>';
+    html += '<p>The City and H+H dollars chart sets the federal match, Medicaid payments to H+H and uncompensated care avoided (with the part from prevented complications) against the City\u2019s cost, and compares them with the $2.47 return per $1 that the 10,000 CHWs whitepaper cites from the IMPaCT program. The two returns measure different things: IMPaCT counts Medicaid savings from intensive CHW support for people who already have coverage, while this model counts only what Medicaid enrollment brings.</p>';
+    html += '<h3>Starting values</h3><p>The page opens on the cautious values. For the gain in having a usual place of care, cautious uses the ActionHealth NYC trial among uninsured immigrant New Yorkers, the primary care source in the Health Department\u2019s 2026 public charge simulation (Nadhamuni et al.), which is lower than Oregon\u2019s estimate. The process rates in the cautious set are placeholders at the low end and compound, so cautious results are small; program data should replace them.</p>';
 
     html += '<h3>Where CHWs work</h3>';
     html += '<p>CHWs can be spread in proportion to people with coverage gaps, weighted further toward areas where more adults with diabetes have poor A1C control (A1C above 9%, from the A1C Registry by UHF42 neighborhood), in proportion to adults with diabetes, or evenly. Saturation happens area by area, so how CHWs are spread, and whether you look at neighborhoods or districts, changes the citywide result a little.</p>';
@@ -429,6 +469,10 @@
       '<li>Sugar S, Peters C, DeLew N, Sommers BD. <a href="https://aspe.hhs.gov/sites/default/files/documents/5f6e4d78d867b6691df12d1512787470/medicaid-churning-ib.pdf">Medicaid churning and continuity of care</a>. ASPE Issue Brief HP-2021-10; 2021.</li>' +
       '<li>KFF. <a href="https://www.kff.org/medicaid/issue-brief/medicaid-enrollment-churn-and-implications-for-continuous-coverage-policies/">Medicaid enrollment churn and implications for continuous coverage policies</a>. Analysis of T-MSIS Analytic Files, 2018.</li>' +
       '<li>MACPAC. <a href="https://www.macpac.gov/wp-content/uploads/2022/04/Churn-and-Coverage-Transitions.pdf">Churn and coverage transitions</a>. 2022. T-MSIS 2018 linked to federal marketplace data.</li>' +
+      '<li>Gruber J, Han T, Kremer M, et al. Reducing frictions in healthcare access: the ActionHealth NYC experiment for undocumented immigrants. American Economic Review: Insights. 2023. <a href="https://www.aeaweb.org/doi/10.1257/aeri.20220126">doi:10.1257/aeri.20220126</a></li>' +
+      '<li>Kangovi S, Mitra N, Grande D, Long JA, Asch DA. Evidence-based community health worker program addresses unmet social needs and generates positive return on investment. Health Affairs. 2020;39(2):207\u2013213. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8564553/">PMC8564553</a></li>' +
+      '<li>Taubman SL, Allen HL, Wright BJ, Baicker K, Finkelstein AN. Medicaid increases emergency-department use: evidence from Oregon\u2019s Health Insurance Experiment. Science. 2014;343(6168):263\u20138. <a href="https://doi.org/10.1126/science.1246183">doi:10.1126/science.1246183</a></li>' +
+      '<li>New York State SPARCS inpatient discharges, 2024.</li>' +
       '<li>Nadhamuni K, Curcio, Solomon, Lim, Van Wye, Parakh. The 2026 public charge rule and long-term health impacts among NYC immigrants: a simulation study. <a href="https://www.medrxiv.org/content/10.64898/2026.07.23.26358686v1">medRxiv preprint</a>, 2026 (not peer reviewed).</li>' +
       '<li>NYC Health Department. <a href="https://www.nyc.gov/assets/doh/downloads/pdf/about/community-health-worker-report-2025.pdf">Community health workers at scale in NYC</a>. 2025.</li>' +
       '<li>Parker ED, Lin J, Mahoney T, et al. Economic costs of diabetes in the U.S. in 2022. Diabetes Care. 2024. <a href="https://doi.org/10.2337/dci23-0085">doi:10.2337/dci23-0085</a></li>' +
@@ -468,6 +512,7 @@
       renderKpis(res.total);
       renderFunnel(res.total);
       renderSaturation();
+      renderDollars(res.total);
       renderMap(res);
       renderTable(res);
     });

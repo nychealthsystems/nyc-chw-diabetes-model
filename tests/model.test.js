@@ -47,6 +47,16 @@ assert(big.gapClosedShare <= p.engagement * p.completion * p.additional + 1e-9);
 const on = M.run(N, p).total, off = M.run(N, Object.assign({}, p, { claimMatch: 0 })).total;
 assert(Math.abs(on.netCityCost - off.netCityCost * (1 - p.matchRate)) < 1e-6);
 
+// City dollars: match, complications as a slice of uncompensated care, benchmark.
+['low', 'mid', 'high'].forEach(l => {
+  const q = M.defaults(l), tt = M.run(N, q).total;
+  assert(Math.abs(tt.federalMatch - tt.grossCost * q.matchRate) < 1e-6, l + ' match');
+  assert(tt.compCity <= tt.cityBenefit + 1e-6, l + ' complications are part of uncompensated care avoided');
+  assert(Math.abs(tt.benchmarkReturn - tt.grossCost * 2.47) < 1e-6, l + ' benchmark');
+  assert(tt.hhMedicaid <= tt.medicaidDollars + 1e-6, l + ' H+H payments are part of new Medicaid dollars');
+});
+assert.strictEqual(M.defaults('low').usualPlace, 0.13, 'cautious usual place from ActionHealth NYC');
+assert.strictEqual(M.fmtRatio(2.47), '2.5');
 assert.strictEqual(M.fmtNum(1214000000), '1.2b');
 assert.strictEqual(M.fmtMoney(5321), '$5,300');
 assert.strictEqual(M.fmtPct(0.236), '24%');
